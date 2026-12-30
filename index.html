@@ -261,6 +261,9 @@ const tema=t=>{try{localStorage.setItem('potes-tema',t)}catch(e){}document.docum
 document.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>tema(b.dataset.tema));
 // atalhos de teclado 1–5 e rótulos <kbd> na navegação
 document.querySelectorAll('#nav a').forEach((a,i)=>a.insertAdjacentHTML('beforeend',`<kbd>${i+1}</kbd>`));
+// Alertas de emissor, mantidos à mão: revisar quando a situação do banco mudar.
+const ALERTAS=[{re:/\bBRB\b|Banco de Bras[ií]lia/i,txt:'Banco em crise: balanço de 2025 atrasado e nota rebaixada (dez/2026)',url:'https://www.opovo.com.br/noticias/economia/2026/12/24/amp/presidente-do-brb-afirma-que-balanco-atrasado-de-2025-sera-divulgado-ate-fim-de-janeiro.html'}];
+const alertaDe=o=>ALERTAS.find(a=>a.re.test((o.emissor||'')+' '+o.nome));
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
   const a=document.querySelectorAll('#nav a')[+e.key-1];if(a)a.click()});
 
@@ -430,7 +433,7 @@ function ranking(){
     return{...o,d,g,net,bench:netAnn(cdi()/100,d,irAliq(d)),eq:equivCdi(net,d)}})
    .filter(o=>o.d>a*365&&o.d<=b*365&&(!tipo||o.tipo===tipo)&&(!em||(o.emissor+' '+o.nome).toLowerCase().includes(em))&&(!$('fFgc').checked||o.fgc)&&(!$('fLiq').checked||o.liquidezDiaria))
    .sort((x,y)=>y.net-x.net).slice(0,25);rankAtual=l;
-  $('tRank').innerHTML=l.map((o,k)=>{return `<tr><td><span class="tag ${o.tipo.toLowerCase()}">${o.tipo}</span> ${esc(o.nome)}<div class="sub">${esc(o.emissor)}${o.risco&&o.risco!=='Baixo'?` · risco ${esc(o.risco.toLowerCase())}`:''}${o.liquidezDiaria?' · liquidez diária':''}</div></td>
+  $('tRank').innerHTML=l.map((o,k)=>{const al=alertaDe(o);return `<tr><td><span class="tag ${o.tipo.toLowerCase()}">${o.tipo}</span> ${esc(o.nome)}<div class="sub">${esc(o.emissor)}${!al&&o.risco&&o.risco!=='Baixo'?` · risco ${esc(o.risco.toLowerCase())}`:''}${o.liquidezDiaria?' · liquidez diária':''}</div>${al?`<div class="sub neg">⚠ ${esc(al.txt)} · <a class="neg" href="${al.url}" target="_blank" rel="noopener">fonte</a></div>`:''}</td>
     <td class="hm sub">${esc(o.distribuidor)}</td><td>${BR(o.vencimento)}</td><td class="n">${P(o.g*100)}</td><td class="n"><b>${P(o.net*100)}</b></td><td class="n sub">${P(o.bench*100)}</td><td class="n"><b class="${o.eq>=100?'pos':'neg'}">${o.eq.toFixed(0)}%</b></td><td class="n hm">${R(o.minimo)}</td><td class="n"><button class="btn sm" data-reg="${k}" title="registrar no pote">+ Registrar</button></td></tr>`}).join('')||'<tr><td colspan="9" class="sub">Nenhuma oferta com esses filtros.</td></tr>';
 }
 let rankAtual=[];
